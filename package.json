@@ -1,0 +1,11 @@
+{
+  "name": "order-system",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "devDependencies": {
+    "esbuild": "^0.21.5"
+  }
+}
