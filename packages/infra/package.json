@@ -1,22 +1,20 @@
 {
-  "name": "order-management-infra",
+  "name": "@order-system/infra",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "build": "tsc",
-    "cdk": "cdk",
-    "synth": "cdk synth",
-    "deploy": "cdk deploy",
-    "diff": "cdk diff"
+    "cdk": "cdk"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.150.0",
-    "constructs": "^10.3.0"
+    "aws-cdk-lib": "^2.170.0",
+    "constructs": "^10.4.2"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
-    "aws-cdk": "^2.150.0",
-    "esbuild": "^0.28.1",
+    "@types/node": "^20.11.0",
+    "aws-cdk": "^2.1128.1",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
     "typescript": "^5.4.0"
   }
 }

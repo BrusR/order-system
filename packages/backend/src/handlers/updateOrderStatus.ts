@@ -1,120 +1,70 @@
-import { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { docClient, TABLE_NAME, getItem } from '../lib/dynamodb';
 import { successResponse, errorResponse } from '../lib/response';
-import { validateOrderId, validateStatusTransition } from '../lib/validation';
-import { NotFoundError, InvalidTransitionError, ValidationError } from '../lib/errors';
-import { OrderStatus, UpdateStatusRequest } from '../types/order';
+import {
+  NotFoundError,
+  StateTransitionError,
+  ValidationError,
+  ServiceUnavailableError,
+} from '../lib/errors';
+import { getNextStatus } from '../lib/orderStateMachine';
+import { OrderStatus } from '../types';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
-const TABLE_NAME = process.env.TABLE_NAME || 'OrdersTable';
-
-const VALID_STATUSES: OrderStatus[] = ['pendiente', 'confirmado', 'en_camino', 'entregado'];
-
-/** Valid state transition map: current → next allowed */
-const VALID_TRANSITIONS: Record<string, OrderStatus> = {
-  pendiente: 'confirmado',
-  confirmado: 'en_camino',
-  en_camino: 'entregado',
-};
-
-export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
+export const handler = async (event: APIGatewayProxyEventV2) => {
   try {
-    // 1. Extract order ID from path parameters
-    const orderId = event.pathParameters?.id;
+    const id = event.pathParameters?.orderId;
 
-    if (!orderId) {
-      return errorResponse('El ID del pedido es requerido', 400);
+    if (!id) {
+      throw new ValidationError('El ID del pedido es requerido');
     }
 
-    // 2. Validate order ID format
-    const idValidation = validateOrderId(orderId);
-    if (!idValidation.valid) {
-      throw new ValidationError(idValidation.errors);
+    const item = await getItem(`ORDER#${id}`, 'METADATA');
+
+    if (!item) {
+      throw new NotFoundError('El pedido no fue encontrado');
     }
 
-    // 3. Parse body to get target status
-    if (!event.body) {
-      return errorResponse('El cuerpo de la solicitud es requerido', 400);
+    const currentStatus = item.status as OrderStatus;
+    const newStatus = getNextStatus(currentStatus);
+
+    if (newStatus === null) {
+      throw new StateTransitionError('El pedido ya alcanzó su estado final');
     }
 
-    let body: UpdateStatusRequest;
-    try {
-      body = JSON.parse(event.body);
-    } catch {
-      return errorResponse('El cuerpo de la solicitud debe ser un JSON válido', 400);
-    }
+    const updatedAt = new Date().toISOString();
 
-    const targetStatus = body.status;
-
-    if (!targetStatus || !VALID_STATUSES.includes(targetStatus)) {
-      return errorResponse(
-        `Estado inválido. Estados válidos: ${VALID_STATUSES.join(', ')}`,
-        400
-      );
-    }
-
-    // 4. Fetch current order from DynamoDB
-    const getResult = await docClient.send(
-      new GetCommand({
-        TableName: TABLE_NAME,
-        Key: {
-          PK: `ORDER#${orderId}`,
-          SK: 'METADATA',
-        },
-      })
-    );
-
-    if (!getResult.Item) {
-      throw new NotFoundError(orderId);
-    }
-
-    const currentStatus = getResult.Item.status as OrderStatus;
-
-    // 5. Validate state transition
-    const transitionValidation = validateStatusTransition(currentStatus, targetStatus);
-    if (!transitionValidation.valid) {
-      const expectedNext = VALID_TRANSITIONS[currentStatus];
-      throw new InvalidTransitionError(
-        currentStatus,
-        targetStatus,
-        expectedNext || 'ninguno (estado final)'
-      );
-    }
-
-    // 6. Update status in DynamoDB with condition expression
     await docClient.send(
       new UpdateCommand({
         TableName: TABLE_NAME,
-        Key: {
-          PK: `ORDER#${orderId}`,
-          SK: 'METADATA',
-        },
-        UpdateExpression: 'SET #status = :newStatus',
-        ConditionExpression: 'attribute_exists(PK)',
+        Key: { PK: `ORDER#${id}`, SK: 'METADATA' },
+        UpdateExpression: 'SET #status = :status, #updatedAt = :updatedAt',
         ExpressionAttributeNames: {
           '#status': 'status',
+          '#updatedAt': 'updatedAt',
         },
         ExpressionAttributeValues: {
-          ':newStatus': targetStatus,
+          ':status': newStatus,
+          ':updatedAt': updatedAt,
         },
       })
     );
 
-    // 7. Return updated order info
-    return successResponse({ id: orderId, status: targetStatus });
+    return successResponse(200, { id, status: newStatus, updatedAt });
   } catch (error) {
     if (error instanceof ValidationError) {
-      return errorResponse(error.message, 400);
+      return errorResponse(400, error.message);
     }
     if (error instanceof NotFoundError) {
-      return errorResponse(error.message, 404);
+      return errorResponse(404, error.message);
     }
-    if (error instanceof InvalidTransitionError) {
-      return errorResponse(error.message, 400);
+    if (error instanceof StateTransitionError) {
+      return errorResponse(409, error.message);
+    }
+    if (error instanceof ServiceUnavailableError) {
+      return errorResponse(503, error.message);
     }
     console.error('Unexpected error:', error);
-    return errorResponse('Error interno del servidor', 500);
+    return errorResponse(500, 'Error interno del servidor');
   }
 };

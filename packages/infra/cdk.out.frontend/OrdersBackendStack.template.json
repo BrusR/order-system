@@ -1,0 +1,1624 @@
+{
+ "Resources": {
+  "OrdersTable315BB997": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "PK",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "SK",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "createdDate",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "createdAt",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "GlobalSecondaryIndexes": [
+     {
+      "IndexName": "CreatedDateIndex",
+      "KeySchema": [
+       {
+        "AttributeName": "createdDate",
+        "KeyType": "HASH"
+       },
+       {
+        "AttributeName": "createdAt",
+        "KeyType": "RANGE"
+       }
+      ],
+      "Projection": {
+       "ProjectionType": "ALL"
+      }
+     }
+    ],
+    "KeySchema": [
+     {
+      "AttributeName": "PK",
+      "KeyType": "HASH"
+     },
+     {
+      "AttributeName": "SK",
+      "KeyType": "RANGE"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersTable/Resource"
+   }
+  },
+  "CreateOrderFnServiceRole7E513123": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/CreateOrderFn/ServiceRole/Resource"
+   }
+  },
+  "CreateOrderFnServiceRoleDefaultPolicyB5FFA7EE": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "CreateOrderFnServiceRoleDefaultPolicyB5FFA7EE",
+    "Roles": [
+     {
+      "Ref": "CreateOrderFnServiceRole7E513123"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/CreateOrderFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "CreateOrderFnDC0D005D": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "ORDERS_TABLE_NAME": {
+       "Ref": "OrdersTable315BB997"
+      }
+     }
+    },
+    "FunctionName": "OrderSystem-CreateOrder",
+    "Handler": "createOrder.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "CreateOrderFnServiceRole7E513123",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs20.x",
+    "Timeout": 10
+   },
+   "DependsOn": [
+    "CreateOrderFnServiceRoleDefaultPolicyB5FFA7EE",
+    "CreateOrderFnServiceRole7E513123"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/CreateOrderFn/Resource",
+    "aws:asset:path": "asset.764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "GetOrderFnServiceRole7848B46E": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/GetOrderFn/ServiceRole/Resource"
+   }
+  },
+  "GetOrderFnServiceRoleDefaultPolicyE8C9A2DE": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "GetOrderFnServiceRoleDefaultPolicyE8C9A2DE",
+    "Roles": [
+     {
+      "Ref": "GetOrderFnServiceRole7848B46E"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/GetOrderFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "GetOrderFn491BEFB0": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "ORDERS_TABLE_NAME": {
+       "Ref": "OrdersTable315BB997"
+      }
+     }
+    },
+    "FunctionName": "OrderSystem-GetOrder",
+    "Handler": "getOrder.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "GetOrderFnServiceRole7848B46E",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs20.x",
+    "Timeout": 10
+   },
+   "DependsOn": [
+    "GetOrderFnServiceRoleDefaultPolicyE8C9A2DE",
+    "GetOrderFnServiceRole7848B46E"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/GetOrderFn/Resource",
+    "aws:asset:path": "asset.764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "ListOrdersFnServiceRoleC9CADE33": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/ListOrdersFn/ServiceRole/Resource"
+   }
+  },
+  "ListOrdersFnServiceRoleDefaultPolicyBE7B98F8": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ListOrdersFnServiceRoleDefaultPolicyBE7B98F8",
+    "Roles": [
+     {
+      "Ref": "ListOrdersFnServiceRoleC9CADE33"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/ListOrdersFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "ListOrdersFn6F2838C6": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "ORDERS_TABLE_NAME": {
+       "Ref": "OrdersTable315BB997"
+      }
+     }
+    },
+    "FunctionName": "OrderSystem-ListOrders",
+    "Handler": "listOrders.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "ListOrdersFnServiceRoleC9CADE33",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs20.x",
+    "Timeout": 10
+   },
+   "DependsOn": [
+    "ListOrdersFnServiceRoleDefaultPolicyBE7B98F8",
+    "ListOrdersFnServiceRoleC9CADE33"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/ListOrdersFn/Resource",
+    "aws:asset:path": "asset.764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "UpdateOrderStatusFnServiceRole77855F5A": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/UpdateOrderStatusFn/ServiceRole/Resource"
+   }
+  },
+  "UpdateOrderStatusFnServiceRoleDefaultPolicy3CAF99AF": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "UpdateOrderStatusFnServiceRoleDefaultPolicy3CAF99AF",
+    "Roles": [
+     {
+      "Ref": "UpdateOrderStatusFnServiceRole77855F5A"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/UpdateOrderStatusFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "UpdateOrderStatusFn6E1C2781": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "ORDERS_TABLE_NAME": {
+       "Ref": "OrdersTable315BB997"
+      }
+     }
+    },
+    "FunctionName": "OrderSystem-UpdateOrderStatus",
+    "Handler": "updateOrderStatus.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "UpdateOrderStatusFnServiceRole77855F5A",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs20.x",
+    "Timeout": 10
+   },
+   "DependsOn": [
+    "UpdateOrderStatusFnServiceRoleDefaultPolicy3CAF99AF",
+    "UpdateOrderStatusFnServiceRole77855F5A"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/UpdateOrderStatusFn/Resource",
+    "aws:asset:path": "asset.764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "GetDailyMetricsFnServiceRole2292C9AD": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/GetDailyMetricsFn/ServiceRole/Resource"
+   }
+  },
+  "GetDailyMetricsFnServiceRoleDefaultPolicy5B9EBD70": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OrdersTable315BB997",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OrdersTable315BB997",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "GetDailyMetricsFnServiceRoleDefaultPolicy5B9EBD70",
+    "Roles": [
+     {
+      "Ref": "GetDailyMetricsFnServiceRole2292C9AD"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/GetDailyMetricsFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "GetDailyMetricsFnA69640CE": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "ORDERS_TABLE_NAME": {
+       "Ref": "OrdersTable315BB997"
+      }
+     }
+    },
+    "FunctionName": "OrderSystem-GetDailyMetrics",
+    "Handler": "getDailyMetrics.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "GetDailyMetricsFnServiceRole2292C9AD",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs20.x",
+    "Timeout": 10
+   },
+   "DependsOn": [
+    "GetDailyMetricsFnServiceRoleDefaultPolicy5B9EBD70",
+    "GetDailyMetricsFnServiceRole2292C9AD"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/GetDailyMetricsFn/Resource",
+    "aws:asset:path": "asset.764909ef005990e6e3efd44721e3b2a6409162b36e64ea0626b76b39d2d792db",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "OrdersHttpApi92336FF9": {
+   "Type": "AWS::ApiGatewayV2::Api",
+   "Properties": {
+    "CorsConfiguration": {
+     "AllowHeaders": [
+      "Content-Type",
+      "Authorization"
+     ],
+     "AllowMethods": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS"
+     ],
+     "AllowOrigins": [
+      "*"
+     ]
+    },
+    "Name": "OrdersApi",
+    "ProtocolType": "HTTP"
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/Resource"
+   }
+  },
+  "OrdersHttpApiDefaultStage32494490": {
+   "Type": "AWS::ApiGatewayV2::Stage",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "AutoDeploy": true,
+    "StageName": "$default"
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/DefaultStage/Resource"
+   }
+  },
+  "OrdersHttpApiPOSTordersCreateOrderIntegrationAB5B2083": {
+   "Type": "AWS::ApiGatewayV2::Integration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "IntegrationType": "AWS_PROXY",
+    "IntegrationUri": {
+     "Fn::GetAtt": [
+      "CreateOrderFnDC0D005D",
+      "Arn"
+     ]
+    },
+    "PayloadFormatVersion": "2.0"
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/POST--orders/CreateOrderIntegration/Resource"
+   }
+  },
+  "OrdersHttpApiPOSTordersCreateOrderIntegrationPermission848B7CB3": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CreateOrderFnDC0D005D",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "OrdersHttpApi92336FF9"
+       },
+       "/*/*/orders"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/POST--orders/CreateOrderIntegration-Permission"
+   }
+  },
+  "OrdersHttpApiPOSTorders4D4C842F": {
+   "Type": "AWS::ApiGatewayV2::Route",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "AuthorizationType": "NONE",
+    "RouteKey": "POST /orders",
+    "Target": {
+     "Fn::Join": [
+      "",
+      [
+       "integrations/",
+       {
+        "Ref": "OrdersHttpApiPOSTordersCreateOrderIntegrationAB5B2083"
+       }
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/POST--orders/Resource"
+   }
+  },
+  "OrdersHttpApiGETordersorderIdGetOrderIntegration147EBE9A": {
+   "Type": "AWS::ApiGatewayV2::Integration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "IntegrationType": "AWS_PROXY",
+    "IntegrationUri": {
+     "Fn::GetAtt": [
+      "GetOrderFn491BEFB0",
+      "Arn"
+     ]
+    },
+    "PayloadFormatVersion": "2.0"
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/GET--orders--{orderId}/GetOrderIntegration/Resource"
+   }
+  },
+  "OrdersHttpApiGETordersorderIdGetOrderIntegrationPermission6C4CF966": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "GetOrderFn491BEFB0",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "OrdersHttpApi92336FF9"
+       },
+       "/*/*/orders/{orderId}"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/GET--orders--{orderId}/GetOrderIntegration-Permission"
+   }
+  },
+  "OrdersHttpApiGETordersorderId6C20BD8C": {
+   "Type": "AWS::ApiGatewayV2::Route",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "AuthorizationType": "NONE",
+    "RouteKey": "GET /orders/{orderId}",
+    "Target": {
+     "Fn::Join": [
+      "",
+      [
+       "integrations/",
+       {
+        "Ref": "OrdersHttpApiGETordersorderIdGetOrderIntegration147EBE9A"
+       }
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/GET--orders--{orderId}/Resource"
+   }
+  },
+  "OrdersHttpApiGETordersListOrdersIntegration4BB9DE39": {
+   "Type": "AWS::ApiGatewayV2::Integration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "IntegrationType": "AWS_PROXY",
+    "IntegrationUri": {
+     "Fn::GetAtt": [
+      "ListOrdersFn6F2838C6",
+      "Arn"
+     ]
+    },
+    "PayloadFormatVersion": "2.0"
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/GET--orders/ListOrdersIntegration/Resource"
+   }
+  },
+  "OrdersHttpApiGETordersListOrdersIntegrationPermissionB6D1F003": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "ListOrdersFn6F2838C6",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "OrdersHttpApi92336FF9"
+       },
+       "/*/*/orders"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/GET--orders/ListOrdersIntegration-Permission"
+   }
+  },
+  "OrdersHttpApiGETorders558BA9E9": {
+   "Type": "AWS::ApiGatewayV2::Route",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "AuthorizationType": "NONE",
+    "RouteKey": "GET /orders",
+    "Target": {
+     "Fn::Join": [
+      "",
+      [
+       "integrations/",
+       {
+        "Ref": "OrdersHttpApiGETordersListOrdersIntegration4BB9DE39"
+       }
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/GET--orders/Resource"
+   }
+  },
+  "OrdersHttpApiPATCHordersorderIdstatusUpdateOrderStatusIntegration9C5727DE": {
+   "Type": "AWS::ApiGatewayV2::Integration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "IntegrationType": "AWS_PROXY",
+    "IntegrationUri": {
+     "Fn::GetAtt": [
+      "UpdateOrderStatusFn6E1C2781",
+      "Arn"
+     ]
+    },
+    "PayloadFormatVersion": "2.0"
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/PATCH--orders--{orderId}--status/UpdateOrderStatusIntegration/Resource"
+   }
+  },
+  "OrdersHttpApiPATCHordersorderIdstatusUpdateOrderStatusIntegrationPermissionFA08EF72": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "UpdateOrderStatusFn6E1C2781",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "OrdersHttpApi92336FF9"
+       },
+       "/*/*/orders/{orderId}/status"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/PATCH--orders--{orderId}--status/UpdateOrderStatusIntegration-Permission"
+   }
+  },
+  "OrdersHttpApiPATCHordersorderIdstatusD3D26BED": {
+   "Type": "AWS::ApiGatewayV2::Route",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "AuthorizationType": "NONE",
+    "RouteKey": "PATCH /orders/{orderId}/status",
+    "Target": {
+     "Fn::Join": [
+      "",
+      [
+       "integrations/",
+       {
+        "Ref": "OrdersHttpApiPATCHordersorderIdstatusUpdateOrderStatusIntegration9C5727DE"
+       }
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/PATCH--orders--{orderId}--status/Resource"
+   }
+  },
+  "OrdersHttpApiGETmetricsdailyGetDailyMetricsIntegration72EC0473": {
+   "Type": "AWS::ApiGatewayV2::Integration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "IntegrationType": "AWS_PROXY",
+    "IntegrationUri": {
+     "Fn::GetAtt": [
+      "GetDailyMetricsFnA69640CE",
+      "Arn"
+     ]
+    },
+    "PayloadFormatVersion": "2.0"
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/GET--metrics--daily/GetDailyMetricsIntegration/Resource"
+   }
+  },
+  "OrdersHttpApiGETmetricsdailyGetDailyMetricsIntegrationPermissionB342EA60": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "GetDailyMetricsFnA69640CE",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "OrdersHttpApi92336FF9"
+       },
+       "/*/*/metrics/daily"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/GET--metrics--daily/GetDailyMetricsIntegration-Permission"
+   }
+  },
+  "OrdersHttpApiGETmetricsdaily6C12D57E": {
+   "Type": "AWS::ApiGatewayV2::Route",
+   "Properties": {
+    "ApiId": {
+     "Ref": "OrdersHttpApi92336FF9"
+    },
+    "AuthorizationType": "NONE",
+    "RouteKey": "GET /metrics/daily",
+    "Target": {
+     "Fn::Join": [
+      "",
+      [
+       "integrations/",
+       {
+        "Ref": "OrdersHttpApiGETmetricsdailyGetDailyMetricsIntegration72EC0473"
+       }
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/OrdersHttpApi/GET--metrics--daily/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/12OQWvDMAyFf0vvjpqlpfd2MLbTSrp7URwvqEnsEMkNwfi/DzsMxk7ve9J7QhVUpxLKHS5c6LYvBmog3AR1r3Dhe2hXi6NrGwhf2AxGvX7bDFENODYtQnjzVgs5m1Z/+WrmkZjJ2agIRwi12/pZr24gveZcpqj4cEdmIwznJIoPcPG6N3JBNgon6lDMguuzgvAuMp0nSvUkyd4Eu3x+gzSqnZeNPqyYbsbf1/7ZnItR1Yadn7VR+YF0h2yXAp9eJi9RWdcaePD+WR3h5Qjl7sFExeyt0Gig3vQHFKBon1IBAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "OrdersBackendStack/CDKMetadata/Default"
+   },
+   "Condition": "CDKMetadataAvailable"
+  }
+ },
+ "Outputs": {
+  "ApiUrl": {
+   "Description": "API Gateway URL",
+   "Value": {
+    "Fn::GetAtt": [
+     "OrdersHttpApi92336FF9",
+     "ApiEndpoint"
+    ]
+   },
+   "Export": {
+    "Name": "OrdersApiUrl"
+   }
+  },
+  "OrdersTableName": {
+   "Description": "DynamoDB Orders Table Name",
+   "Value": {
+    "Ref": "OrdersTable315BB997"
+   }
+  }
+ },
+ "Conditions": {
+  "CDKMetadataAvailable": {
+   "Fn::Or": [
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "af-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-3"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-4"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-northwest-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-2"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "il-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "sa-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-west-1"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "AWS::Region"
+      },
+      "us-west-2"
+     ]
+    }
+   ]
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

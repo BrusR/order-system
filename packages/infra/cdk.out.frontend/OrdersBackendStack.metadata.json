@@ -1,0 +1,586 @@
+{
+  "/OrdersBackendStack": [
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/ApiUrl": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ApiUrl"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:137:5)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersTableName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersTableName"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:143:5)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersTable/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersTable315BB997"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Table2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:16:25)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/CreateOrderFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CreateOrderFnDC0D005D"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:45:27)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/GetOrderFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetOrderFn491BEFB0"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:52:24)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/ListOrdersFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ListOrdersFn6F2838C6"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:59:26)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/UpdateOrderStatusFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "UpdateOrderStatusFn6E1C2781"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:66:33)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/GetDailyMetricsFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetDailyMetricsFnA69640CE"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:73:31)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApi92336FF9"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new HttpApi2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:88:21)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/CDKMetadata/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CDKMetadata"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib, node internals...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/CDKMetadata/Condition": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CDKMetadataAvailable"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib, node internals...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/CreateOrderFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CreateOrderFnServiceRole7E513123"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:45:27)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/GetOrderFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetOrderFnServiceRole7848B46E"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:52:24)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/ListOrdersFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ListOrdersFnServiceRoleC9CADE33"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:59:26)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/UpdateOrderStatusFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "UpdateOrderStatusFnServiceRole77855F5A"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:66:33)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/GetDailyMetricsFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetDailyMetricsFnServiceRole2292C9AD"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:73:31)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/DefaultStage/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiDefaultStage32494490"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new HttpApi2 in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:88:21)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/POST--orders/CreateOrderIntegration-Permission": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiPOSTordersCreateOrderIntegrationPermission848B7CB3"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:104:13)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/POST--orders/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiPOSTorders4D4C842F"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:104:13)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/GET--orders--{orderId}/GetOrderIntegration-Permission": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiGETordersorderIdGetOrderIntegrationPermission6C4CF966"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:110:13)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/GET--orders--{orderId}/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiGETordersorderId6C20BD8C"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:110:13)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/GET--orders/ListOrdersIntegration-Permission": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiGETordersListOrdersIntegrationPermissionB6D1F003"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:116:13)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/GET--orders/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiGETorders558BA9E9"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:116:13)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/PATCH--orders--{orderId}--status/UpdateOrderStatusIntegration-Permission": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiPATCHordersorderIdstatusUpdateOrderStatusIntegrationPermissionFA08EF72"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:122:13)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/PATCH--orders--{orderId}--status/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiPATCHordersorderIdstatusD3D26BED"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:122:13)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/GET--metrics--daily/GetDailyMetricsIntegration-Permission": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiGETmetricsdailyGetDailyMetricsIntegrationPermissionB342EA60"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:128:13)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/GET--metrics--daily/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiGETmetricsdaily6C12D57E"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:128:13)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:9:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersBackendStack/CreateOrderFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CreateOrderFnServiceRoleDefaultPolicyB5FFA7EE"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/GetOrderFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetOrderFnServiceRoleDefaultPolicyE8C9A2DE"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/ListOrdersFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ListOrdersFnServiceRoleDefaultPolicyBE7B98F8"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/UpdateOrderStatusFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "UpdateOrderStatusFnServiceRoleDefaultPolicy3CAF99AF"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/GetDailyMetricsFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetDailyMetricsFnServiceRoleDefaultPolicy5B9EBD70"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/POST--orders/CreateOrderIntegration/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiPOSTordersCreateOrderIntegrationAB5B2083"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:104:13)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/GET--orders--{orderId}/GetOrderIntegration/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiGETordersorderIdGetOrderIntegration147EBE9A"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:110:13)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/GET--orders/ListOrdersIntegration/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiGETordersListOrdersIntegration4BB9DE39"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:116:13)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/PATCH--orders--{orderId}--status/UpdateOrderStatusIntegration/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiPATCHordersorderIdstatusUpdateOrderStatusIntegration9C5727DE"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:122:13)"
+      ]
+    }
+  ],
+  "/OrdersBackendStack/OrdersHttpApi/GET--metrics--daily/GetDailyMetricsIntegration/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrdersHttpApiGETmetricsdailyGetDailyMetricsIntegration72EC0473"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\node_modules\\aws-cdk-lib\\aws-apigatewayv2\\lib\\http\\api.js:1:96 in aws-cdk-lib...",
+        "Array.map (:)",
+        "...WrappedClass.<anonymous> in aws-cdk-lib...",
+        "new BackendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\backend-stack.ts:128:13)"
+      ]
+    }
+  ]
+}

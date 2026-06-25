@@ -1,62 +1,58 @@
-import { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { queryItems, GSI_NAME } from '../lib/dynamodb';
 import { successResponse, errorResponse } from '../lib/response';
-import { DailyMetrics, OrderStatus } from '../types/order';
+import { ServiceUnavailableError } from '../lib/errors';
+import { OrderStatus } from '../types';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
-const TABLE_NAME = process.env.TABLE_NAME || 'OrdersTable';
+interface DailyMetrics {
+  totalOrders: number;
+  byStatus: {
+    pendiente: number;
+    confirmado: number;
+    en_camino: number;
+    entregado: number;
+  };
+  totalRevenue: number;
+}
 
-export const handler = async (_event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
+export const handler = async () => {
   try {
-    // Determine today's date in UTC (YYYY-MM-DD)
     const today = new Date().toISOString().split('T')[0];
 
-    // Query GSI2 with GSI2PK = DATE#<today>
-    const result = await docClient.send(
-      new QueryCommand({
-        TableName: TABLE_NAME,
-        IndexName: 'GSI2',
-        KeyConditionExpression: 'GSI2PK = :pk',
-        ExpressionAttributeValues: {
-          ':pk': `DATE#${today}`,
-        },
-      })
-    );
+    const items = await queryItems({
+      IndexName: GSI_NAME,
+      KeyConditionExpression: 'createdDate = :date',
+      ExpressionAttributeValues: { ':date': today },
+    });
 
-    const items = result.Items || [];
-
-    // Aggregate metrics
-    const ordersByStatus: Record<OrderStatus, number> = {
+    const byStatus: DailyMetrics['byStatus'] = {
       pendiente: 0,
       confirmado: 0,
       en_camino: 0,
       entregado: 0,
     };
 
-    let totalRevenue = 0;
+    let revenueSum = 0;
 
     for (const item of items) {
       const status = item.status as OrderStatus;
-      if (status in ordersByStatus) {
-        ordersByStatus[status]++;
+      if (status in byStatus) {
+        byStatus[status]++;
       }
-      totalRevenue += item.total || 0;
+      revenueSum += (item.total as number) || 0;
     }
-
-    // Round totalRevenue to 2 decimal places
-    totalRevenue = Math.round(totalRevenue * 100) / 100;
 
     const metrics: DailyMetrics = {
       totalOrders: items.length,
-      ordersByStatus,
-      totalRevenue,
+      byStatus,
+      totalRevenue: Math.round(revenueSum * 100) / 100,
     };
 
-    return successResponse(metrics);
+    return successResponse(200, metrics);
   } catch (error) {
+    if (error instanceof ServiceUnavailableError) {
+      return errorResponse(503, error.message);
+    }
     console.error('Unexpected error:', error);
-    return errorResponse('Error interno del servidor', 500);
+    return errorResponse(503, 'Las métricas no están disponibles temporalmente');
   }
 };

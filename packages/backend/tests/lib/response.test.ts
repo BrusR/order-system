@@ -1,112 +1,76 @@
 import { successResponse, errorResponse } from '../../src/lib/response';
-import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 
-function asStructured(result: unknown): APIGatewayProxyStructuredResultV2 {
-  return result as APIGatewayProxyStructuredResultV2;
-}
-
-describe('Response Builder', () => {
+describe('response utility', () => {
   describe('successResponse', () => {
-    it('returns status 200 by default', () => {
-      const result = asStructured(successResponse({ id: '123' }));
+    it('returns correct statusCode and headers', () => {
+      const result = successResponse(200, { id: '123' });
+
       expect(result.statusCode).toBe(200);
+      expect(result.headers).toEqual({ 'Content-Type': 'application/json' });
     });
 
-    it('returns status 201 when specified', () => {
-      const result = asStructured(successResponse({ id: '123' }, 201));
-      expect(result.statusCode).toBe(201);
-    });
+    it('returns body with success true and data', () => {
+      const data = { id: '123', name: 'Test' };
+      const result = successResponse(201, data);
+      const body = JSON.parse(result.body);
 
-    it('wraps data in { success: true, data } format', () => {
-      const data = { id: '123', name: 'Test Order' };
-      const result = asStructured(successResponse(data));
-      const body = JSON.parse(result.body as string);
       expect(body).toEqual({ success: true, data });
     });
 
-    it('includes Content-Type application/json header', () => {
-      const result = asStructured(successResponse({}));
-      expect(result.headers).toEqual(
-        expect.objectContaining({ 'Content-Type': 'application/json' })
-      );
-    });
+    it('works with null data', () => {
+      const result = successResponse(200, null);
+      const body = JSON.parse(result.body);
 
-    it('handles null data', () => {
-      const result = asStructured(successResponse(null));
-      const body = JSON.parse(result.body as string);
       expect(body).toEqual({ success: true, data: null });
     });
 
-    it('handles array data', () => {
+    it('works with array data', () => {
       const data = [{ id: '1' }, { id: '2' }];
-      const result = asStructured(successResponse(data));
-      const body = JSON.parse(result.body as string);
+      const result = successResponse(200, data);
+      const body = JSON.parse(result.body);
+
       expect(body).toEqual({ success: true, data });
     });
   });
 
   describe('errorResponse', () => {
-    it('returns the specified status code', () => {
-      const result = asStructured(errorResponse('Not found', 404));
-      expect(result.statusCode).toBe(404);
-    });
+    it('returns correct statusCode and headers', () => {
+      const result = errorResponse(400, 'Bad request');
 
-    it('wraps message in { success: false, error } format', () => {
-      const result = asStructured(errorResponse('Something failed', 500));
-      const body = JSON.parse(result.body as string);
-      expect(body).toEqual({ success: false, error: 'Something failed' });
-    });
-
-    it('includes Content-Type application/json header', () => {
-      const result = asStructured(errorResponse('Error', 400));
-      expect(result.headers).toEqual(
-        expect.objectContaining({ 'Content-Type': 'application/json' })
-      );
-    });
-
-    it('truncates messages longer than 255 characters', () => {
-      const longMessage = 'a'.repeat(300);
-      const result = asStructured(errorResponse(longMessage, 400));
-      const body = JSON.parse(result.body as string);
-      expect(body.error.length).toBeLessThanOrEqual(255);
-    });
-
-    it('strips stack traces from error messages', () => {
-      const messageWithStack = `Error occurred\n    at Function.handler (/var/task/index.js:10:5)\n    at Object.invoke (/var/runtime/index.js:20:10)`;
-      const result = asStructured(errorResponse(messageWithStack, 500));
-      const body = JSON.parse(result.body as string);
-      expect(body.error).not.toContain('at Function');
-      expect(body.error).not.toContain('at Object');
-      expect(body.error).toContain('Error occurred');
-    });
-
-    it('strips internal AWS service names from error messages', () => {
-      const message = 'DynamoDB connection failed for Lambda function';
-      const result = asStructured(errorResponse(message, 500));
-      const body = JSON.parse(result.body as string);
-      expect(body.error).not.toContain('DynamoDB');
-      expect(body.error).not.toContain('Lambda');
-    });
-
-    it('handles empty string message', () => {
-      const result = asStructured(errorResponse('', 500));
-      const body = JSON.parse(result.body as string);
-      expect(body.success).toBe(false);
-      expect(body.error).toBe('');
-    });
-
-    it('returns 400 for validation errors', () => {
-      const result = asStructured(errorResponse('Campos inválidos: customerName', 400));
       expect(result.statusCode).toBe(400);
-      const body = JSON.parse(result.body as string);
-      expect(body.error).toBe('Campos inválidos: customerName');
+      expect(result.headers).toEqual({ 'Content-Type': 'application/json' });
     });
 
-    it('returns 500 for internal server errors', () => {
-      const result = asStructured(errorResponse('Error interno del servidor', 500));
-      expect(result.statusCode).toBe(500);
-      const body = JSON.parse(result.body as string);
-      expect(body.error).toBe('Error interno del servidor');
+    it('returns body with success false and error message', () => {
+      const result = errorResponse(404, 'Not found');
+      const body = JSON.parse(result.body);
+
+      expect(body).toEqual({ success: false, error: 'Not found' });
+    });
+
+    it('truncates error messages longer than 500 characters', () => {
+      const longMessage = 'x'.repeat(600);
+      const result = errorResponse(500, longMessage);
+      const body = JSON.parse(result.body);
+
+      expect(body.error.length).toBe(500);
+      expect(body.error).toBe('x'.repeat(500));
+    });
+
+    it('does not truncate messages at exactly 500 characters', () => {
+      const exactMessage = 'a'.repeat(500);
+      const result = errorResponse(400, exactMessage);
+      const body = JSON.parse(result.body);
+
+      expect(body.error.length).toBe(500);
+      expect(body.error).toBe(exactMessage);
+    });
+
+    it('handles empty error message', () => {
+      const result = errorResponse(500, '');
+      const body = JSON.parse(result.body);
+
+      expect(body).toEqual({ success: false, error: '' });
     });
   });
 });

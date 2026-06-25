@@ -1,0 +1,288 @@
+{
+  "/OrdersFrontendStack": [
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)",
+        "...node internals, ts-node, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/OrdersFrontendStack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-singleton",
+      "data": true
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 2
+    }
+  ],
+  "/OrdersFrontendStack/DistributionUrl": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DistributionUrl"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "new FrontendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\frontend-stack.ts:54:5)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/BucketName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BucketName"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "new FrontendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\frontend-stack.ts:60:5)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/FrontendBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FrontendBucketEFE2E19C"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Bucket2 in aws-cdk-lib...",
+        "new FrontendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\frontend-stack.ts:14:27)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/OrdersFrontendStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/FrontendDistribution/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FrontendDistributionE6EAF405"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Distribution2 in aws-cdk-lib...",
+        "new FrontendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\frontend-stack.ts:22:26)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new BucketDeployment2 in aws-cdk-lib...",
+        "new FrontendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\frontend-stack.ts:46:5)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)"
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/CDKMetadata/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CDKMetadata"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib, node internals...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/CDKMetadata/Condition": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CDKMetadataAvailable"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib, node internals...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/FrontendBucket/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FrontendBucketPolicy1DFF75D9"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Bucket2 in aws-cdk-lib...",
+        "new FrontendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\frontend-stack.ts:14:27)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)",
+        "...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/OrdersFrontendStack/FrontendBucket/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FrontendBucketAutoDeleteObjectsCustomResourceDB860B32"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/DeployFrontend/AwsCliLayer/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DeployFrontendAwsCliLayerD774ED8F"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new BucketDeployment2 in aws-cdk-lib...",
+        "new FrontendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\frontend-stack.ts:46:5)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/DeployFrontend/CustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DeployFrontendCustomResource3E02C3B7"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new BucketDeployment2 in aws-cdk-lib...",
+        "new FrontendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\frontend-stack.ts:46:5)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/FrontendDistribution/Origin1/S3OriginAccessControl/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FrontendDistributionOrigin1S3OriginAccessControl51A3EFC6"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Distribution2 in aws-cdk-lib...",
+        "new FrontendStack (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\lib\\frontend-stack.ts:22:26)",
+        "<anonymous> (C:\\Users\\BRUS\\Desktop\\Amber\\order-system\\packages\\infra\\bin\\app.ts:10:1)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/OrdersFrontendStack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ]
+}

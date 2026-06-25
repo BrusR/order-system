@@ -1,0 +1,7 @@
+{
+  "name": "order-system",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ]
+}

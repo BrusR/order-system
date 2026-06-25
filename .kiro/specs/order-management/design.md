@@ -2,498 +2,511 @@
 
 ## Overview
 
-Sistema de gestión de pedidos para un negocio de delivery implementado como una API REST serverless. El sistema permite crear, listar, consultar en detalle, y actualizar el estado de pedidos a lo largo de su ciclo de vida (pendiente → confirmado → en_camino → entregado). Incluye un dashboard con métricas agregadas del día actual.
+Sistema de gestión de pedidos para un negocio de delivery implementado como una aplicación serverless full-stack. El backend expone una REST API a través de API Gateway + Lambda que gestiona el ciclo de vida completo de pedidos (CRUD + transiciones de estado + métricas). El frontend es una SPA React que consume la API y presenta dashboards operativos, listados y formularios.
 
-La arquitectura sigue un patrón serverless con AWS Lambda para lógica de negocio, API Gateway como capa HTTP, y DynamoDB como almacenamiento con diseño single-table.
+### Decisiones de Diseño Clave
+
+1. **Single-table DynamoDB**: Un solo table con PK=`ORDER#{id}` y SK=`METADATA` para almacenar pedidos. Se usa un GSI con PK=fecha de creación para soportar queries por día (métricas) y ordenamiento por fecha.
+2. **Estado como máquina lineal**: Las transiciones siguen una secuencia estricta `pendiente → confirmado → en_camino → entregado` sin saltos ni retrocesos. Esto simplifica la lógica y evita estados inconsistentes.
+3. **Total calculado en lectura**: El total del pedido se calcula al momento de la consulta como `Σ(cantidad × precio)` de los items. Se almacena también un campo `total` precalculado al crear el pedido para eficiencia en métricas.
+4. **Lambdas individuales**: Una función Lambda por operación (create, list, getById, updateStatus, metrics) siguiendo el principio de responsabilidad única.
+5. **Formato de respuesta unificado**: Todas las respuestas siguen `{ success: boolean, data?: T, error?: string }` para consistencia en el consumo desde el frontend.
+6. **Client-side routing**: Navegación fluida con `react-router-dom` v6. CloudFront configurado con custom error response (403/404 → `/index.html` con status 200) para soportar deep linking y refresh en cualquier ruta.
 
 ## Architecture
 
 ```mermaid
 graph TB
-    subgraph Frontend
-        UI[Next.js App Router]
-        APIClient[API Client Layer]
+    subgraph Frontend["Frontend (S3 + CloudFront)"]
+        SPA[React SPA]
     end
 
-    subgraph API Layer
-        APIGW[AWS API Gateway HTTP API]
+    subgraph API["API Gateway (HTTP API)"]
+        POST_ORDER[POST /orders]
+        GET_ORDERS[GET /orders]
+        GET_ORDER[GET /orders/:id]
+        PATCH_STATUS[PATCH /orders/:id/status]
+        GET_METRICS[GET /metrics/today]
     end
 
-    subgraph Backend - Lambda Functions
-        CreateOrder[createOrder Handler]
-        ListOrders[listOrders Handler]
-        GetOrder[getOrder Handler]
-        UpdateStatus[updateOrderStatus Handler]
-        GetMetrics[getDailyMetrics Handler]
+    subgraph Lambda["Lambda Functions"]
+        CREATE[createOrder]
+        LIST[listOrders]
+        DETAIL[getOrder]
+        STATUS[updateOrderStatus]
+        METRICS[getDailyMetrics]
     end
 
-    subgraph Data Layer
-        DDB[(DynamoDB Single Table)]
+    subgraph Database["DynamoDB"]
+        TABLE[(OrdersTable)]
     end
 
-    subgraph Shared
-        Validator[Validation Library]
-        ResponseBuilder[Response Builder]
-        Types[TypeScript Types]
-    end
+    SPA --> POST_ORDER
+    SPA --> GET_ORDERS
+    SPA --> GET_ORDER
+    SPA --> PATCH_STATUS
+    SPA --> GET_METRICS
 
-    UI --> APIClient
-    APIClient --> APIGW
-    APIGW --> CreateOrder
-    APIGW --> ListOrders
-    APIGW --> GetOrder
-    APIGW --> UpdateStatus
-    APIGW --> GetMetrics
+    POST_ORDER --> CREATE
+    GET_ORDERS --> LIST
+    GET_ORDER --> DETAIL
+    PATCH_STATUS --> STATUS
+    GET_METRICS --> METRICS
 
-    CreateOrder --> DDB
-    ListOrders --> DDB
-    GetOrder --> DDB
-    UpdateStatus --> DDB
-    GetMetrics --> DDB
-
-    CreateOrder --> Validator
-    CreateOrder --> ResponseBuilder
-    UpdateStatus --> Validator
-    GetOrder --> ResponseBuilder
-    ListOrders --> ResponseBuilder
-    GetMetrics --> ResponseBuilder
+    CREATE --> TABLE
+    LIST --> TABLE
+    DETAIL --> TABLE
+    STATUS --> TABLE
+    METRICS --> TABLE
 ```
 
-### API Endpoints
+### Flujo de Datos
 
-| Método | Ruta | Handler | Descripción |
-|--------|------|---------|-------------|
-| POST | /orders | createOrder | Crear nuevo pedido |
-| GET | /orders | listOrders | Listar pedidos (paginado, max 50) |
-| GET | /orders/{id} | getOrder | Detalle de un pedido |
-| PATCH | /orders/{id}/status | updateOrderStatus | Actualizar estado |
-| GET | /metrics/daily | getDailyMetrics | Métricas del día |
+1. El frontend envía solicitudes HTTP a API Gateway.
+2. API Gateway rutea al Lambda correspondiente.
+3. El Lambda valida input, ejecuta lógica de negocio, interactúa con DynamoDB.
+4. El Lambda retorna la respuesta en formato unificado.
+5. El frontend renderiza la respuesta o muestra errores.
 
-## Components and Interfaces
-
-### Backend Handlers
-
-#### createOrder (`packages/backend/src/handlers/createOrder.ts`)
-
-```typescript
-export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
-  // 1. Parse body
-  // 2. Validate input (customerName, deliveryAddress, items)
-  // 3. Generate unique ID (ULID)
-  // 4. Calculate total: sum(quantity * unitPrice) rounded to 2 decimals
-  // 5. Store in DynamoDB
-  // 6. Return success response with created order
-}
-```
-
-#### listOrders (`packages/backend/src/handlers/listOrders.ts`)
-
-```typescript
-export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
-  // 1. Query DynamoDB for orders sorted by createdAt DESC
-  // 2. Limit to 50 results
-  // 3. Return list with: id, customerName, status, total, createdAt
-}
-```
-
-#### getOrder (`packages/backend/src/handlers/getOrder.ts`)
-
-```typescript
-export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
-  // 1. Extract order ID from path parameters
-  // 2. Validate ID format
-  // 3. Fetch from DynamoDB
-  // 4. Return full order details or 404
-}
-```
-
-#### updateOrderStatus (`packages/backend/src/handlers/updateOrderStatus.ts`)
-
-```typescript
-export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
-  // 1. Extract order ID and target status from request
-  // 2. Fetch current order
-  // 3. Validate state transition: pendiente → confirmado → en_camino → entregado
-  // 4. Update status in DynamoDB
-  // 5. Return updated order info
-}
-```
-
-#### getDailyMetrics (`packages/backend/src/handlers/getDailyMetrics.ts`)
-
-```typescript
-export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
-  // 1. Determine today's date range (UTC 00:00:00 - 23:59:59)
-  // 2. Query orders created today using GSI
-  // 3. Aggregate: totalOrders, ordersByStatus, totalRevenue
-  // 4. Return metrics
-}
-```
-
-### Shared Libraries
-
-#### Validation (`packages/backend/src/lib/validation.ts`)
-
-```typescript
-export interface ValidationResult {
-  valid: boolean;
-  errors: string[];
-}
-
-export function validateCreateOrderInput(input: unknown): ValidationResult;
-export function validateOrderId(id: string): ValidationResult;
-export function validateStatusTransition(currentStatus: OrderStatus, targetStatus: OrderStatus): ValidationResult;
-```
-
-Reglas de validación:
-- `customerName`: string no vacía, sin ser solo espacios, 1-200 caracteres
-- `deliveryAddress`: string no vacía, sin ser solo espacios, 1-500 caracteres
-- `items`: array con 1-100 elementos
-- Cada item: `productName` (string no vacía, max 200 chars), `quantity` (entero 1-10000), `unitPrice` (número 0.00-999999.99)
-
-#### Response Builder (`packages/backend/src/lib/response.ts`)
-
-```typescript
-export function successResponse(data: unknown, statusCode?: number): APIGatewayProxyResultV2;
-export function errorResponse(message: string, statusCode: number): APIGatewayProxyResultV2;
-```
-
-- Éxito: `{ success: true, data }` con Content-Type `application/json`
-- Error: `{ success: false, error: message }` con Content-Type `application/json`
-- Mensajes de error limitados a 255 caracteres, sin trazas ni nombres internos
-
-#### Order Total Calculator (`packages/backend/src/lib/calculator.ts`)
-
-```typescript
-export function calculateOrderTotal(items: OrderItem[]): number;
-```
-
-- Suma de (quantity × unitPrice) para cada item
-- Resultado redondeado a 2 decimales
-
-### Frontend Components
-
-#### Pages (App Router)
-
-- `packages/frontend/src/app/page.tsx` — Dashboard con métricas
-- `packages/frontend/src/app/orders/page.tsx` — Lista de pedidos
-- `packages/frontend/src/app/orders/new/page.tsx` — Formulario de creación
-- `packages/frontend/src/app/orders/[id]/page.tsx` — Detalle del pedido
-
-#### Components
-
-- `packages/frontend/src/components/OrderList.tsx` — Tabla de pedidos
-- `packages/frontend/src/components/OrderForm.tsx` — Formulario de nuevo pedido
-- `packages/frontend/src/components/OrderDetail.tsx` — Vista de detalle
-- `packages/frontend/src/components/MetricsDashboard.tsx` — Panel de métricas
-- `packages/frontend/src/components/StatusBadge.tsx` — Badge visual del estado
-
-#### API Client (`packages/frontend/src/lib/api.ts`)
-
-```typescript
-export async function createOrder(data: CreateOrderRequest): Promise<ApiResponse<Order>>;
-export async function listOrders(): Promise<ApiResponse<OrderSummary[]>>;
-export async function getOrder(id: string): Promise<ApiResponse<Order>>;
-export async function updateOrderStatus(id: string, status: OrderStatus): Promise<ApiResponse<OrderStatusUpdate>>;
-export async function getDailyMetrics(): Promise<ApiResponse<DailyMetrics>>;
-```
-
-## Data Models
-
-### DynamoDB Single-Table Design
-
-| Entity | PK | SK | Attributes |
-|--------|----|----|-----------|
-| Order | `ORDER#<id>` | `METADATA` | customerName, deliveryAddress, items, status, total, createdAt |
-| Date Index | `DATE#<YYYY-MM-DD>` | `ORDER#<id>` | status, total, createdAt |
-
-**GSI1** (para listar por fecha):
-- GSI1PK: `ALL_ORDERS`
-- GSI1SK: `<createdAt>#<id>` (permite ordenar por fecha descendente)
-
-**GSI2** (para métricas diarias):
-- GSI2PK: `DATE#<YYYY-MM-DD>`
-- GSI2SK: `ORDER#<id>`
-
-### TypeScript Types (`packages/backend/src/types/order.ts`)
-
-```typescript
-export type OrderStatus = 'pendiente' | 'confirmado' | 'en_camino' | 'entregado';
-
-export interface OrderItem {
-  productName: string;   // 1-200 chars, non-empty
-  quantity: number;      // integer, 1-10000
-  unitPrice: number;     // 0.00-999999.99
-}
-
-export interface Order {
-  id: string;                  // ULID
-  customerName: string;        // 1-200 chars, non-whitespace-only
-  deliveryAddress: string;     // 1-500 chars, non-whitespace-only
-  items: OrderItem[];          // 1-100 items
-  status: OrderStatus;
-  total: number;               // 2 decimal precision
-  createdAt: string;           // ISO 8601
-}
-
-export interface OrderSummary {
-  id: string;
-  customerName: string;
-  status: OrderStatus;
-  total: number;
-  createdAt: string;
-}
-
-export interface DailyMetrics {
-  totalOrders: number;
-  ordersByStatus: Record<OrderStatus, number>;
-  totalRevenue: number;        // 2 decimal precision
-}
-
-export interface CreateOrderRequest {
-  customerName: string;
-  deliveryAddress: string;
-  items: OrderItem[];
-}
-
-export interface UpdateStatusRequest {
-  status: OrderStatus;
-}
-```
-
-### DynamoDB Record Structure
-
-```typescript
-export interface OrderRecord {
-  PK: string;              // ORDER#<id>
-  SK: string;              // METADATA
-  GSI1PK: string;         // ALL_ORDERS
-  GSI1SK: string;         // <createdAt>#<id>
-  GSI2PK: string;         // DATE#<YYYY-MM-DD>
-  GSI2SK: string;         // ORDER#<id>
-  id: string;
-  customerName: string;
-  deliveryAddress: string;
-  items: OrderItem[];
-  status: OrderStatus;
-  total: number;
-  createdAt: string;
-}
-```
-
-### State Machine
+### Flujo de Transición de Estado
 
 ```mermaid
 stateDiagram-v2
     [*] --> pendiente: Crear pedido
-    pendiente --> confirmado: Confirmar
-    confirmado --> en_camino: En camino
-    en_camino --> entregado: Entregar
-    entregado --> [*]
+    pendiente --> confirmado: Avanzar estado
+    confirmado --> en_camino: Avanzar estado
+    en_camino --> entregado: Avanzar estado
+    entregado --> [*]: Estado final
 ```
 
-Transiciones válidas (secuencia lineal):
-- `pendiente` → `confirmado`
-- `confirmado` → `en_camino`
-- `en_camino` → `entregado`
+## Components and Interfaces
 
-Cualquier otra transición es inválida y se rechaza con HTTP 400.
+### Backend Components
+
+#### Lambda Handlers
+
+| Handler | Ruta | Método | Descripción |
+|---------|------|--------|-------------|
+| `createOrder` | `/orders` | POST | Crea un nuevo pedido |
+| `listOrders` | `/orders` | GET | Lista pedidos paginados |
+| `getOrder` | `/orders/{id}` | GET | Obtiene detalle de un pedido |
+| `updateOrderStatus` | `/orders/{id}/status` | PATCH | Avanza el estado del pedido |
+| `getDailyMetrics` | `/metrics/today` | GET | Retorna métricas del día |
+
+#### Shared Libraries (`packages/backend/src/lib/`)
+
+| Módulo | Responsabilidad |
+|--------|----------------|
+| `dynamodb.ts` | Cliente DynamoDB y helpers de operaciones |
+| `validation.ts` | Funciones de validación de input |
+| `response.ts` | Builders de respuesta unificada |
+| `orderStateMachine.ts` | Lógica de transición de estados |
+
+### Frontend Components
+
+#### Routing (`react-router-dom` v6, client-side)
+
+| Ruta | Componente | Descripción |
+|------|-----------|-------------|
+| `/` | `Dashboard` | Vista principal con métricas del día |
+| `/orders` | `OrderList` | Lista paginada de pedidos |
+| `/orders/new` | `CreateOrderForm` | Formulario de creación de pedido |
+| `/orders/:id` | `OrderDetail` | Detalle completo de un pedido |
+
+#### Layout y Navegación
+
+| Componente | Descripción |
+|------------|-------------|
+| `AppLayout` | Layout raíz con sidebar/navbar y `<Outlet />` para las rutas hijas |
+| `NavBar` | Barra de navegación con links a Dashboard (`/`) y Pedidos (`/orders`) |
+
+La navegación entre vistas usa `<Link>` y `useNavigate()` de react-router para transiciones client-side sin reload. CloudFront se configura con fallback a `index.html` para soportar rutas directas (deep linking).
+
+#### Vistas (Pages)
+
+| Componente | Descripción |
+|------------|-------------|
+| `Dashboard` | Vista principal con métricas del día |
+| `OrderList` | Lista paginada de pedidos con link a detalle y botón "Nuevo Pedido" |
+| `OrderDetail` | Detalle completo de un pedido con botón para avanzar estado |
+| `CreateOrderForm` | Formulario de creación, redirige a `/orders/:id` tras éxito |
+
+#### Componentes Compartidos
+
+| Componente | Descripción |
+|------------|-------------|
+| `StatusBadge` | Indicador visual del estado actual (color por estado) |
+| `MetricsCard` | Tarjeta de métrica individual |
+| `LoadingSpinner` | Indicador de carga durante peticiones |
+| `ErrorMessage` | Componente reutilizable para mostrar errores |
+
+#### API Client (`packages/frontend/src/lib/`)
+
+| Módulo | Responsabilidad |
+|--------|----------------|
+| `apiClient.ts` | Wrapper de fetch con manejo de errores |
+| `orderApi.ts` | Funciones tipadas para cada endpoint |
+
+### API Interfaces
+
+#### POST /orders - Request Body
+
+```typescript
+interface CreateOrderRequest {
+  customerName: string;       // Nombre del cliente (obligatorio, no vacío)
+  deliveryAddress: string;    // Dirección de entrega (obligatorio, no vacío)
+  items: OrderItem[];         // Lista de items (mínimo 1)
+}
+
+interface OrderItem {
+  description: string;        // Descripción del producto
+  quantity: number;           // Cantidad (> 0, entero)
+  unitPrice: number;          // Precio unitario (>= 0, número)
+}
+```
+
+#### GET /orders - Response
+
+```typescript
+interface ListOrdersResponse {
+  success: true;
+  data: OrderSummary[];
+}
+
+interface OrderSummary {
+  id: string;
+  customerName: string;
+  status: OrderStatus;
+  deliveryAddress: string;
+  createdAt: string;          // ISO 8601
+}
+```
+
+#### GET /orders/{id} - Response
+
+```typescript
+interface GetOrderResponse {
+  success: true;
+  data: OrderDetail;
+}
+
+interface OrderDetail {
+  id: string;
+  customerName: string;
+  deliveryAddress: string;
+  items: OrderItem[];
+  status: OrderStatus;
+  total: number;              // Calculado: Σ(quantity × unitPrice), 2 decimales
+  createdAt: string;          // ISO 8601
+  updatedAt: string;          // ISO 8601
+}
+```
+
+#### PATCH /orders/{id}/status - Response
+
+```typescript
+interface UpdateStatusResponse {
+  success: true;
+  data: {
+    id: string;
+    status: OrderStatus;
+    updatedAt: string;        // ISO 8601
+  };
+}
+```
+
+#### GET /metrics/today - Response
+
+```typescript
+interface DailyMetricsResponse {
+  success: true;
+  data: {
+    totalOrders: number;
+    byStatus: {
+      pendiente: number;
+      confirmado: number;
+      en_camino: number;
+      entregado: number;
+    };
+    totalRevenue: number;     // 2 decimales
+  };
+}
+```
+
+#### Error Response (todos los endpoints)
+
+```typescript
+interface ErrorResponse {
+  success: false;
+  error: string;              // Máximo 500 caracteres
+}
+```
+
+## Data Models
+
+### DynamoDB Table Design
+
+**Table Name**: `OrdersTable`
+
+| Atributo | Tipo | Descripción |
+|----------|------|-------------|
+| PK | String | `ORDER#{uuid}` |
+| SK | String | `METADATA` |
+| id | String | UUID v4 del pedido |
+| customerName | String | Nombre del cliente |
+| deliveryAddress | String | Dirección de entrega |
+| items | List | Array de items `[{description, quantity, unitPrice}]` |
+| status | String | Estado actual: `pendiente\|confirmado\|en_camino\|entregado` |
+| total | Number | Total precalculado (2 decimales) |
+| createdAt | String | Fecha de creación ISO 8601 UTC |
+| updatedAt | String | Fecha de última actualización ISO 8601 UTC |
+| createdDate | String | Fecha `YYYY-MM-DD` UTC para el GSI |
+
+### Global Secondary Index (GSI)
+
+**GSI Name**: `CreatedDateIndex`
+
+| Atributo | Rol | Descripción |
+|----------|-----|-------------|
+| createdDate | PK | Fecha `YYYY-MM-DD` para filtrado por día |
+| createdAt | SK | Timestamp completo para ordenamiento descendente |
+
+Este GSI permite:
+- **Métricas del día**: Query por `createdDate = today` para obtener todos los pedidos del día.
+- **Listado ordenado**: Query con `ScanIndexForward: false` para obtener pedidos del más reciente al más antiguo.
+
+### TypeScript Types (`packages/backend/src/types/`)
+
+```typescript
+// order.ts
+export type OrderStatus = 'pendiente' | 'confirmado' | 'en_camino' | 'entregado';
+
+export interface OrderItem {
+  description: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface Order {
+  id: string;
+  customerName: string;
+  deliveryAddress: string;
+  items: OrderItem[];
+  status: OrderStatus;
+  total: number;
+  createdAt: string;
+  updatedAt: string;
+  createdDate: string;
+}
+
+export const STATUS_SEQUENCE: OrderStatus[] = [
+  'pendiente',
+  'confirmado', 
+  'en_camino',
+  'entregado'
+];
+```
+
+### Order State Machine Logic
+
+```typescript
+// orderStateMachine.ts
+export function getNextStatus(current: OrderStatus): OrderStatus | null {
+  const currentIndex = STATUS_SEQUENCE.indexOf(current);
+  if (currentIndex === -1 || currentIndex === STATUS_SEQUENCE.length - 1) {
+    return null; // Estado inválido o ya es final
+  }
+  return STATUS_SEQUENCE[currentIndex + 1];
+}
+
+export function canAdvance(current: OrderStatus): boolean {
+  return getNextStatus(current) !== null;
+}
+```
+
+### Cálculo de Total
+
+```typescript
+export function calculateTotal(items: OrderItem[]): number {
+  const sum = items.reduce((acc, item) => acc + item.quantity * item.unitPrice, 0);
+  return Math.round(sum * 100) / 100; // Redondear a 2 decimales
+}
+```
+
+
 
 ## Correctness Properties
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system—essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
 
-### Property 1: Order total calculation
+### Property 1: Valid order creation preserves data with initial status
 
-*For any* list of valid OrderItems (each with quantity between 1-10000 and unitPrice between 0.00-999999.99), the `calculateOrderTotal` function SHALL return a value equal to the sum of (quantity × unitPrice) for each item, rounded to exactly 2 decimal places.
+*For any* valid `CreateOrderRequest` (non-empty customerName, non-empty deliveryAddress, and at least one item with quantity > 0 and unitPrice >= 0), creating an order SHALL produce an order with status `"pendiente"`, a valid UUID as id, the same customerName, deliveryAddress, and items as the input, and a total equal to `Σ(quantity × unitPrice)` rounded to 2 decimals.
 
-**Validates: Requirements 1.4**
+**Validates: Requirements 1.1**
 
-### Property 2: Create-retrieve round-trip
+### Property 2: Invalid items are rejected by validation
 
-*For any* valid CreateOrderRequest (with valid customerName, deliveryAddress, and items), creating an order and then retrieving it by its returned ID SHALL produce an order with identical customerName, deliveryAddress, items, total, and status "pendiente".
+*For any* `CreateOrderRequest` containing at least one item where `quantity <= 0` OR `unitPrice < 0`, the validation function SHALL return an error and no order SHALL be created.
 
-**Validates: Requirements 1.1, 1.3, 3.1**
+**Validates: Requirements 1.5, 1.6**
 
-### Property 3: Validation rejects invalid input
+### Property 3: Total calculation is sum of quantity × unitPrice rounded to 2 decimals
 
-*For any* CreateOrderRequest where at least one field violates validation rules (customerName empty/whitespace-only/over 200 chars, deliveryAddress empty/whitespace-only/over 500 chars, items array empty/over 100, item productName empty/over 200 chars, item quantity outside 1-10000, item unitPrice outside 0.00-999999.99), the validation function SHALL return invalid with at least one error message identifying the violating field.
+*For any* list of `OrderItem` objects, `calculateTotal(items)` SHALL equal `Math.round(Σ(item.quantity × item.unitPrice) * 100) / 100`. This property verifies floating-point correctness across edge cases (very small prices, large quantities, many items).
 
-**Validates: Requirements 1.5, 1.6, 1.8, 7.1, 7.2, 7.3, 7.4, 7.5**
+**Validates: Requirements 3.3**
 
-### Property 4: Validation accepts valid input
+### Property 4: State machine transitions follow linear sequence
 
-*For any* CreateOrderRequest where all fields satisfy validation rules (customerName 1-200 chars non-whitespace-only, deliveryAddress 1-500 chars non-whitespace-only, 1-100 items each with valid productName/quantity/unitPrice), the validation function SHALL return valid with no errors.
+*For any* order with status `s` where `s ∈ {pendiente, confirmado, en_camino}`, advancing the state SHALL produce the next status in the sequence `[pendiente, confirmado, en_camino, entregado]`. For any order with status `"entregado"`, advancing SHALL return an error. The transition is deterministic: `getNextStatus(s)` always returns the same result for the same input.
 
-**Validates: Requirements 7.1, 7.2, 7.3, 7.4**
+**Validates: Requirements 4.1, 4.2**
 
-### Property 5: State transition enforcement
+### Property 5: List orders returns sorted, bounded, complete results
 
-*For any* pair of (currentStatus, targetStatus) from the set of OrderStatus values, the state transition validation SHALL accept the transition if and only if it follows the sequence pendiente→confirmado→en_camino→entregado (i.e., targetStatus is the immediate successor of currentStatus). All other transitions SHALL be rejected.
+*For any* set of N orders in the database, listing orders SHALL return at most 50 orders, sorted by `createdAt` descending (most recent first), and each order in the response SHALL contain `id`, `customerName`, `status`, `deliveryAddress`, and `createdAt` in ISO 8601 format.
 
-**Validates: Requirements 4.1, 4.3, 4.4**
+**Validates: Requirements 2.1, 2.3**
 
-### Property 6: List ordering invariant
+### Property 6: Daily metrics correctly aggregate today's orders
 
-*For any* set of orders in the database, listing orders SHALL return them in descending order by createdAt (most recent first), and the result set SHALL contain at most 50 entries.
-
-**Validates: Requirements 2.1**
-
-### Property 7: Daily metrics aggregation
-
-*For any* set of orders where some have createdAt within today (UTC 00:00:00-23:59:59) and some outside today, the getDailyMetrics function SHALL return: totalOrders equal to the count of today's orders, ordersByStatus where each status count matches the actual count of today's orders with that status, and totalRevenue equal to the sum of all today's order totals rounded to 2 decimals.
+*For any* set of orders where some have `createdDate = today` and others have different dates: (a) `totalOrders` SHALL equal the count of today's orders only, (b) the sum of all values in `byStatus` SHALL equal `totalOrders`, (c) each status count in `byStatus` SHALL equal the actual count of today's orders with that status, and (d) `totalRevenue` SHALL equal the sum of `total` fields of today's orders rounded to 2 decimals.
 
 **Validates: Requirements 5.1, 5.2, 5.3**
 
-### Property 8: Response format invariant
+### Property 7: Response format consistency
 
-*For any* successful operation, the response body SHALL have the structure `{ success: true, data: <result> }` with Content-Type `application/json`. *For any* error operation, the response body SHALL have the structure `{ success: false, error: <message> }` where the error message is at most 255 characters and contains no stack traces or internal service names.
+*For any* API call to any endpoint, if the operation succeeds, the response SHALL have shape `{ success: true, data: <T> }` with HTTP status in range 200-299. If the operation fails, the response SHALL have shape `{ success: false, error: <string> }` with `error.length <= 500` and HTTP status in range 400-599.
 
-**Validates: Requirements 6.1, 6.2, 6.3**
-
-### Property 9: Whitespace-only string rejection
-
-*For any* string composed entirely of whitespace characters (spaces, tabs, newlines), the validation function SHALL reject it as invalid when used as customerName, deliveryAddress, or item productName.
-
-**Validates: Requirements 7.1, 7.2, 7.3**
-
-### Property 10: Order ID uniqueness
-
-*For any* sequence of N valid order creation requests, all N returned order IDs SHALL be distinct strings.
-
-**Validates: Requirements 1.2**
+**Validates: Requirements 6.1, 6.2, 6.4**
 
 ## Error Handling
 
-### Strategy
+### Backend Error Strategy
 
-Todos los handlers siguen el patrón try/catch con respuesta estructurada:
+Todos los handlers siguen el mismo patrón de manejo de errores:
 
 ```typescript
-export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
+export const handler = async (event: APIGatewayProxyEventV2) => {
   try {
-    // Business logic
-    return successResponse(data, statusCode);
+    // Validación de input
+    // Lógica de negocio
+    // Respuesta exitosa
+    return response(200, { success: true, data: result });
   } catch (error) {
     if (error instanceof ValidationError) {
-      return errorResponse(error.message, 400);
+      return response(400, { success: false, error: error.message });
     }
     if (error instanceof NotFoundError) {
-      return errorResponse(error.message, 404);
+      return response(404, { success: false, error: error.message });
     }
-    // Unexpected error - log internally, return generic message
+    if (error instanceof StateTransitionError) {
+      return response(409, { success: false, error: error.message });
+    }
+    // Error inesperado - log completo pero respuesta genérica
     console.error('Unexpected error:', error);
-    return errorResponse('Error interno del servidor', 500);
+    return response(500, { 
+      success: false, 
+      error: 'Error interno del servidor' 
+    });
   }
 };
 ```
 
-### Error Types
+### Custom Error Classes
 
-| Error | HTTP Code | Descripción |
-|-------|-----------|-------------|
-| Validation | 400 | Datos de entrada inválidos |
-| Not Found | 404 | Pedido no existe |
-| Invalid Transition | 400 | Transición de estado no permitida |
-| Service Unavailable | 500 | Falla en DynamoDB |
-| Internal Error | 500 | Error inesperado |
+| Error | HTTP Code | Uso |
+|-------|-----------|-----|
+| `ValidationError` | 400 | Datos de entrada inválidos |
+| `NotFoundError` | 404 | Pedido no encontrado |
+| `StateTransitionError` | 409 | Transición de estado no permitida |
+| `ServiceUnavailableError` | 503 | DynamoDB no disponible |
 
-### Custom Error Classes (`packages/backend/src/lib/errors.ts`)
+### Frontend Error Handling
 
-```typescript
-export class ValidationError extends Error {
-  constructor(public fields: string[]) {
-    super(`Campos inválidos: ${fields.join(', ')}`);
-  }
-}
+- **Errores de red**: Mostrar mensaje genérico "No se pudo conectar con el servidor"
+- **Errores de validación (400)**: Mostrar el mensaje de `error` al usuario
+- **Errores de negocio (404, 409)**: Mostrar el mensaje específico del error
+- **Errores de servidor (500, 503)**: Mostrar "Error temporal, intente nuevamente"
+- **Preservación de datos**: En formularios, nunca limpiar inputs del usuario al recibir un error
 
-export class NotFoundError extends Error {
-  constructor(resourceId: string) {
-    super(`Pedido ${resourceId} no encontrado`);
-  }
-}
+### Timeout y Resiliencia
 
-export class InvalidTransitionError extends Error {
-  constructor(currentStatus: string, targetStatus: string, expectedStatus: string) {
-    super(`Transición inválida: ${currentStatus} → ${targetStatus}. Estado siguiente válido: ${expectedStatus}`);
-  }
-}
-```
-
-### Error Message Guidelines
-
-- Mensajes descriptivos indicando campos inválidos
-- Máximo 255 caracteres
-- Sin trazas de pila (stack traces)
-- Sin nombres internos de servicios AWS
-- Para errores inesperados: "Error interno del servidor" genérico
+- DynamoDB operations: timeout de 5 segundos configurado en el SDK client
+- API Gateway: timeout de 29 segundos (máximo permitido)
+- Frontend: timeout de 10 segundos en fetch con AbortController
 
 ## Testing Strategy
 
-### Dual Testing Approach
+### Backend Testing (Jest)
 
-El sistema utiliza un enfoque dual de testing:
+#### Unit Tests (`packages/backend/tests/handlers/`)
 
-1. **Property-Based Tests**: Verifican propiedades universales con 100+ iteraciones de inputs generados aleatoriamente
-2. **Unit Tests**: Verifican ejemplos específicos, edge cases, e integración entre componentes
+- **createOrder.test.ts**: Validación de inputs, creación exitosa, manejo de errores
+- **listOrders.test.ts**: Listado con datos, listado vacío, error de DB
+- **getOrder.test.ts**: Detalle existente, no encontrado, ID inválido
+- **updateOrderStatus.test.ts**: Transiciones válidas, estado final, no encontrado
+- **getDailyMetrics.test.ts**: Métricas con datos, sin datos, error de DB
 
-### Property-Based Testing
+#### Unit Tests para librerías compartidas
 
-**Library**: [fast-check](https://github.com/dubzzz/fast-check) para TypeScript/Jest
+- **validation.test.ts**: Validación de campos requeridos y formatos
+- **orderStateMachine.test.ts**: Transiciones de estado
+- **response.test.ts**: Builders de respuesta
 
-**Configuración**: Mínimo 100 iteraciones por test de propiedad.
+#### Property-Based Tests (fast-check)
 
-Cada test de propiedad referencia la propiedad del design document con el formato:
+La librería `fast-check` se usa para implementar las propiedades de correctitud.
+
+Configuración mínima: **100 iteraciones** por propiedad.
+
+Cada test debe incluir un tag comentario con el formato:
 ```
-// Feature: order-management, Property N: <título>
-```
-
-**Properties a implementar:**
-1. Order total calculation — Generador de items aleatorios, verificar fórmula matemática
-2. Create-retrieve round-trip — Generador de pedidos válidos, crear y recuperar
-3. Validation rejects invalid input — Generador de inputs inválidos, verificar rechazo
-4. Validation accepts valid input — Generador de inputs válidos, verificar aceptación
-5. State transition enforcement — Todas las combinaciones de (current, target), verificar regla
-6. List ordering invariant — Generar N pedidos, verificar orden descendente y max 50
-7. Daily metrics aggregation — Generar pedidos con fechas variadas, verificar conteos
-8. Response format invariant — Para cualquier respuesta, verificar estructura
-9. Whitespace-only string rejection — Generar strings de whitespace, verificar rechazo
-10. Order ID uniqueness — Crear N pedidos, verificar IDs distintos
-
-### Unit Tests (Example-Based)
-
-**Ubicación**: `packages/backend/tests/handlers/`
-
-| Handler | Test File | Casos |
-|---------|-----------|-------|
-| createOrder | `createOrder.test.ts` | Happy path, cada tipo de validación fallida, DynamoDB error |
-| listOrders | `listOrders.test.ts` | Con pedidos, lista vacía, error de servicio |
-| getOrder | `getOrder.test.ts` | Pedido existente, 404, ID inválido |
-| updateOrderStatus | `updateOrderStatus.test.ts` | Cada transición válida, transiciones inválidas, 404 |
-| getDailyMetrics | `getDailyMetrics.test.ts` | Con datos, sin datos del día, error de servicio |
-
-### Mocking Strategy
-
-- DynamoDB: Mock con `aws-sdk-client-mock` para todas las operaciones
-- Utilidades compartidas (validation, response builder): testeadas directamente sin mocks
-- Calculadora de total: función pura, sin mocks necesarios
-
-### Test Organization
-
-```
-packages/backend/tests/
-├── handlers/
-│   ├── createOrder.test.ts
-│   ├── listOrders.test.ts
-│   ├── getOrder.test.ts
-│   ├── updateOrderStatus.test.ts
-│   └── getDailyMetrics.test.ts
-├── lib/
-│   ├── validation.test.ts        (incluye property tests)
-│   ├── calculator.test.ts        (incluye property tests)
-│   ├── response.test.ts          (incluye property tests)
-│   └── stateTransition.test.ts   (incluye property tests)
-└── properties/
-    └── order.properties.test.ts  (property tests de integración)
+// Feature: order-management, Property {N}: {título}
 ```
 
+**Tests de propiedad a implementar:**
+
+1. **Property 1** - Creación preserva datos: Generar `CreateOrderRequest` aleatorios válidos, verificar que el output mantiene los datos y tiene status `pendiente`.
+2. **Property 2** - Items inválidos rechazados: Generar items con `quantity <= 0` o `unitPrice < 0`, verificar rechazo.
+3. **Property 3** - Cálculo de total: Generar listas de items aleatorias, verificar que `calculateTotal` produce el resultado correcto.
+4. **Property 4** - Máquina de estados: Para cada estado no-final, verificar que `getNextStatus` retorna el siguiente correcto. Para `entregado`, retorna null.
+5. **Property 5** - Listado ordenado y acotado: Generar conjuntos aleatorios de pedidos, verificar que el resultado está ordenado desc y tiene max 50 elementos.
+6. **Property 6** - Métricas del día: Generar pedidos con fechas variadas, verificar que las métricas solo cuentan los de hoy y los totales son correctos.
+7. **Property 7** - Formato de respuesta: Para cualquier respuesta de handler, verificar que sigue el formato `{success, data/error}` con HTTP code consistente.
+
+#### Integration Tests
+
+- Tests con DynamoDB mocks (aws-sdk-client-mock) para verificar operaciones de lectura/escritura
+- Tests de timeout con delays simulados
+
+### Frontend Testing
+
+- **Component tests** (React Testing Library): Renderizado de Dashboard, OrderList, OrderDetail, CreateOrderForm
+- **Integration tests**: Flujos completos con mocked API responses
+- **Validation tests**: Verificar que la validación client-side previene envíos inválidos
+
+### Test Structure
+
+```
+packages/backend/
+  tests/
+    handlers/
+      createOrder.test.ts
+      listOrders.test.ts
+      getOrder.test.ts
+      updateOrderStatus.test.ts
+      getDailyMetrics.test.ts
+    lib/
+      validation.test.ts
+      orderStateMachine.test.ts
+      response.test.ts
+    properties/
+      orderCreation.property.test.ts
+      totalCalculation.property.test.ts
+      stateMachine.property.test.ts
+      listOrders.property.test.ts
+      dailyMetrics.property.test.ts
+      responseFormat.property.test.ts
+```

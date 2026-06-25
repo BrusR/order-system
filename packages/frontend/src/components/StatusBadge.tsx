@@ -1,21 +1,21 @@
-import { OrderStatus } from '@/lib/api';
+import { OrderStatus } from '../types/order';
 
 interface StatusBadgeProps {
   status: OrderStatus;
 }
 
-const statusConfig: Record<OrderStatus, { label: string; classes: string }> = {
+const STATUS_CONFIG: Record<OrderStatus, { label: string; classes: string }> = {
   pendiente: {
     label: 'Pendiente',
-    classes: 'bg-amber-100 text-amber-800',
+    classes: 'bg-yellow-100 text-yellow-800',
   },
   confirmado: {
     label: 'Confirmado',
     classes: 'bg-blue-100 text-blue-800',
   },
   en_camino: {
-    label: 'En camino',
-    classes: 'bg-indigo-100 text-indigo-800',
+    label: 'En Camino',
+    classes: 'bg-orange-100 text-orange-800',
   },
   entregado: {
     label: 'Entregado',
@@ -23,12 +23,12 @@ const statusConfig: Record<OrderStatus, { label: string; classes: string }> = {
   },
 };
 
-export default function StatusBadge({ status }: StatusBadgeProps) {
-  const config = statusConfig[status];
+export function StatusBadge({ status }: StatusBadgeProps) {
+  const config = STATUS_CONFIG[status];
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${config.classes}`}
+      className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${config.classes}`}
     >
       {config.label}
     </span>

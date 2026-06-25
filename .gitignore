@@ -2,11 +2,9 @@
 node_modules/
 
 # Build outputs
-dist/
-.next/
-out/
-
-# CDK
+packages/frontend/.next/
+packages/frontend/out/
+packages/backend/dist/
 packages/infra/cdk.out/
 
 # TypeScript
@@ -20,21 +18,16 @@ packages/infra/cdk.out/
 # IDE
 .vscode/
 .idea/
-*.swp
-*.swo
 
 # OS files
 .DS_Store
 Thumbs.db
 
+# CDK
+packages/infra/cdk.out/
+
 # Test coverage
 coverage/
 
-# Debug logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Temporary files
-*.tmp
-*.temp
+# Logs
+*.log

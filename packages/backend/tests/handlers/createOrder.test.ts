@@ -1,184 +1,144 @@
 import { handler } from '../../src/handlers/createOrder';
-import { mockClient } from 'aws-sdk-client-mock';
-import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
-import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
+import * as dynamodb from '../../src/lib/dynamodb';
+import { ServiceUnavailableError } from '../../src/lib/errors';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
-const ddbMock = mockClient(DynamoDBDocumentClient);
+jest.mock('../../src/lib/dynamodb');
+
+const mockedPutItem = dynamodb.putItem as jest.MockedFunction<typeof dynamodb.putItem>;
 
 function makeEvent(body: unknown): APIGatewayProxyEventV2 {
   return {
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-    headers: { 'content-type': 'application/json' },
-    requestContext: {} as any,
-    isBase64Encoded: false,
-    rawPath: '/orders',
-    rawQueryString: '',
-    routeKey: 'POST /orders',
-    version: '2.0',
-  } as APIGatewayProxyEventV2;
+    body: body ? JSON.stringify(body) : undefined,
+  } as unknown as APIGatewayProxyEventV2;
 }
 
 const validBody = {
   customerName: 'Juan Pérez',
   deliveryAddress: 'Calle 123, Ciudad',
   items: [
-    { productName: 'Pizza Margherita', quantity: 2, unitPrice: 12.5 },
-    { productName: 'Coca Cola', quantity: 3, unitPrice: 3.0 },
+    { description: 'Pizza Margherita', quantity: 2, unitPrice: 12.5 },
+    { description: 'Coca Cola', quantity: 1, unitPrice: 3.0 },
   ],
 };
 
 describe('createOrder handler', () => {
   beforeEach(() => {
-    ddbMock.reset();
-    process.env.TABLE_NAME = 'test-table';
+    jest.clearAllMocks();
+    mockedPutItem.mockResolvedValue(undefined);
   });
 
-  afterAll(() => {
-    delete process.env.TABLE_NAME;
+  it('should create an order and return 201 with order data', async () => {
+    const response = await handler(makeEvent(validBody));
+
+    expect(response.statusCode).toBe(201);
+    const parsed = JSON.parse(response.body);
+    expect(parsed.success).toBe(true);
+    expect(parsed.data.customerName).toBe('Juan Pérez');
+    expect(parsed.data.deliveryAddress).toBe('Calle 123, Ciudad');
+    expect(parsed.data.items).toHaveLength(2);
+    expect(parsed.data.status).toBe('pendiente');
+    expect(parsed.data.total).toBe(28);
+    expect(parsed.data.id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+    );
+    expect(parsed.data.createdAt).toBeDefined();
+    expect(parsed.data.updatedAt).toBeDefined();
+    expect(parsed.data.createdDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  describe('happy path', () => {
-    it('should create an order and return 201', async () => {
-      ddbMock.on(PutCommand).resolves({});
+  it('should store the order in DynamoDB with correct PK and SK', async () => {
+    await handler(makeEvent(validBody));
 
-      const result = (await handler(makeEvent(validBody))) as APIGatewayProxyStructuredResultV2;
-
-      expect(result.statusCode).toBe(201);
-      const body = JSON.parse(result.body as string);
-      expect(body.success).toBe(true);
-      expect(body.data.customerName).toBe('Juan Pérez');
-      expect(body.data.deliveryAddress).toBe('Calle 123, Ciudad');
-      expect(body.data.items).toHaveLength(2);
-      expect(body.data.status).toBe('pendiente');
-      expect(body.data.total).toBe(34.0);
-      expect(body.data.id).toBeDefined();
-      expect(body.data.id).toHaveLength(26);
-      expect(body.data.createdAt).toBeDefined();
-    });
-
-    it('should store the record in DynamoDB with correct keys', async () => {
-      ddbMock.on(PutCommand).resolves({});
-
-      await handler(makeEvent(validBody));
-
-      const call = ddbMock.commandCalls(PutCommand)[0];
-      const item = call.args[0].input.Item!;
-
-      expect(item.PK).toMatch(/^ORDER#[0-9A-HJKMNP-TV-Z]{26}$/);
-      expect(item.SK).toBe('METADATA');
-      expect(item.GSI1PK).toBe('ALL_ORDERS');
-      expect(item.GSI1SK).toMatch(/^\d{4}-\d{2}-\d{2}T.+#[0-9A-HJKMNP-TV-Z]{26}$/);
-      expect(item.GSI2PK).toMatch(/^DATE#\d{4}-\d{2}-\d{2}$/);
-      expect(item.GSI2SK).toMatch(/^ORDER#[0-9A-HJKMNP-TV-Z]{26}$/);
-    });
-
-    it('should store estimatedDelivery approximately 45 minutes in the future', async () => {
-      ddbMock.on(PutCommand).resolves({});
-
-      const before = Date.now();
-      await handler(makeEvent(validBody));
-      const after = Date.now();
-
-      const call = ddbMock.commandCalls(PutCommand)[0];
-      const item = call.args[0].input.Item!;
-
-      expect(item.estimatedDelivery).toBeDefined();
-      const estimatedTime = new Date(item.estimatedDelivery).getTime();
-      const expectedMin = before + 45 * 60000;
-      const expectedMax = after + 45 * 60000;
-      expect(estimatedTime).toBeGreaterThanOrEqual(expectedMin);
-      expect(estimatedTime).toBeLessThanOrEqual(expectedMax);
-    });
-
-    it('should calculate total correctly', async () => {
-      ddbMock.on(PutCommand).resolves({});
-
-      const body = {
-        customerName: 'Test',
-        deliveryAddress: 'Address',
-        items: [
-          { productName: 'Item A', quantity: 3, unitPrice: 10.33 },
-        ],
-      };
-
-      const result = (await handler(makeEvent(body))) as APIGatewayProxyStructuredResultV2;
-      const parsed = JSON.parse(result.body as string);
-
-      expect(parsed.data.total).toBe(30.99);
-    });
+    expect(mockedPutItem).toHaveBeenCalledTimes(1);
+    const storedItem = mockedPutItem.mock.calls[0][0];
+    expect(storedItem.PK).toMatch(/^ORDER#[0-9a-f-]+$/);
+    expect(storedItem.SK).toBe('METADATA');
+    expect(storedItem.status).toBe('pendiente');
   });
 
-  describe('validation errors (400)', () => {
-    it('should return 400 for invalid JSON body', async () => {
-      const event = makeEvent('not valid json');
+  it('should calculate total as sum of quantity * unitPrice', async () => {
+    const response = await handler(makeEvent({
+      customerName: 'Test',
+      deliveryAddress: 'Addr',
+      items: [
+        { description: 'A', quantity: 3, unitPrice: 5.33 },
+        { description: 'B', quantity: 2, unitPrice: 1.25 },
+      ],
+    }));
 
-      const result = (await handler(event)) as APIGatewayProxyStructuredResultV2;
-
-      expect(result.statusCode).toBe(400);
-      const body = JSON.parse(result.body as string);
-      expect(body.success).toBe(false);
-      expect(body.error).toContain('JSON');
-    });
-
-    it('should return 400 when customerName is missing', async () => {
-      ddbMock.on(PutCommand).resolves({});
-
-      const body = { ...validBody, customerName: undefined };
-      const result = (await handler(makeEvent(body))) as APIGatewayProxyStructuredResultV2;
-
-      expect(result.statusCode).toBe(400);
-      const parsed = JSON.parse(result.body as string);
-      expect(parsed.success).toBe(false);
-      expect(parsed.error).toBeDefined();
-    });
-
-    it('should return 400 when items is empty', async () => {
-      ddbMock.on(PutCommand).resolves({});
-
-      const body = { ...validBody, items: [] };
-      const result = (await handler(makeEvent(body))) as APIGatewayProxyStructuredResultV2;
-
-      expect(result.statusCode).toBe(400);
-      const parsed = JSON.parse(result.body as string);
-      expect(parsed.success).toBe(false);
-    });
-
-    it('should return 400 when deliveryAddress is whitespace only', async () => {
-      ddbMock.on(PutCommand).resolves({});
-
-      const body = { ...validBody, deliveryAddress: '   ' };
-      const result = (await handler(makeEvent(body))) as APIGatewayProxyStructuredResultV2;
-
-      expect(result.statusCode).toBe(400);
-      const parsed = JSON.parse(result.body as string);
-      expect(parsed.success).toBe(false);
-    });
-
-    it('should return 400 when item quantity is out of range', async () => {
-      ddbMock.on(PutCommand).resolves({});
-
-      const body = {
-        ...validBody,
-        items: [{ productName: 'X', quantity: 0, unitPrice: 5 }],
-      };
-      const result = (await handler(makeEvent(body))) as APIGatewayProxyStructuredResultV2;
-
-      expect(result.statusCode).toBe(400);
-      const parsed = JSON.parse(result.body as string);
-      expect(parsed.success).toBe(false);
-    });
+    const parsed = JSON.parse(response.body);
+    expect(parsed.data.total).toBe(18.49);
   });
 
-  describe('DynamoDB errors (500)', () => {
-    it('should return 500 when DynamoDB throws', async () => {
-      ddbMock.on(PutCommand).rejects(new Error('Service unavailable'));
+  it('should return 400 for missing customerName', async () => {
+    const response = await handler(makeEvent({
+      deliveryAddress: 'Addr',
+      items: [{ description: 'A', quantity: 1, unitPrice: 5 }],
+    }));
 
-      const result = (await handler(makeEvent(validBody))) as APIGatewayProxyStructuredResultV2;
+    expect(response.statusCode).toBe(400);
+    const parsed = JSON.parse(response.body);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error).toContain('nombre del cliente');
+  });
 
-      expect(result.statusCode).toBe(500);
-      const body = JSON.parse(result.body as string);
-      expect(body.success).toBe(false);
-      expect(body.error).toBe('Error interno del servidor');
-    });
+  it('should return 400 for empty items', async () => {
+    const response = await handler(makeEvent({
+      customerName: 'Test',
+      deliveryAddress: 'Addr',
+      items: [],
+    }));
+
+    expect(response.statusCode).toBe(400);
+    const parsed = JSON.parse(response.body);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error).toContain('al menos un item');
+  });
+
+  it('should return 400 for invalid item quantity', async () => {
+    const response = await handler(makeEvent({
+      customerName: 'Test',
+      deliveryAddress: 'Addr',
+      items: [{ description: 'X', quantity: 0, unitPrice: 10 }],
+    }));
+
+    expect(response.statusCode).toBe(400);
+    const parsed = JSON.parse(response.body);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error).toContain('cantidad');
+  });
+
+  it('should return 503 when DynamoDB throws ServiceUnavailableError', async () => {
+    mockedPutItem.mockRejectedValue(
+      new ServiceUnavailableError('El servicio no está disponible')
+    );
+
+    const response = await handler(makeEvent(validBody));
+
+    expect(response.statusCode).toBe(503);
+    const parsed = JSON.parse(response.body);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error).toBe('El servicio no está disponible');
+  });
+
+  it('should return 500 for unexpected errors', async () => {
+    mockedPutItem.mockRejectedValue(new Error('Something went wrong'));
+
+    const response = await handler(makeEvent(validBody));
+
+    expect(response.statusCode).toBe(500);
+    const parsed = JSON.parse(response.body);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error).toBe('Error interno del servidor');
+  });
+
+  it('should return 500 when body is not valid JSON', async () => {
+    const event = { body: 'not json' } as unknown as APIGatewayProxyEventV2;
+    const response = await handler(event);
+
+    expect(response.statusCode).toBe(500);
+    const parsed = JSON.parse(response.body);
+    expect(parsed.success).toBe(false);
   });
 });
